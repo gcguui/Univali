@@ -1,0 +1,174 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define linhas 3
+#define colunas 3
+#define vazio ' '
+
+#define ansi_ciano "\x1b[36m"
+#define ansi_reset "\x1b[0m"
+#define ansi_verde "\x1b[32m"
+#define ansi_magenta "\x1b[35m"
+#define ansi_vermelho "\x1b[31m"
+
+int venceu(char grade[linhas][colunas]) {
+
+    //Horizontal da primeira linha
+    if (grade[0][0] != vazio && grade[0][0] == grade[0][1] && grade[0][1] == grade[0][2])
+        return 1;
+                
+    //Vertical da primeira coluna
+    if (grade[0][0] != vazio && grade[0][0] == grade[1][0] && grade[1][0] == grade[2][0])
+        return 1;
+            
+    //Diagonal principal
+    if (grade[0][0] != vazio && grade[0][0] == grade[1][1] && grade[1][1] == grade[2][2])
+        return 1;
+                     
+    //Diagonal secundaria
+    if (grade[0][2] != vazio && grade[0][2] == grade[1][1] && grade[1][1] == grade[2][0])
+        return 1;
+    
+    //Vertical da segunda coluna 
+    if (grade[0][1] != vazio && grade[0][1] == grade[1][1] && grade[1][1] == grade[2][1])
+        return 1;
+    
+    //Vertical da terceira coluna
+    if (grade[0][2] != vazio && grade[0][2] == grade[1][2] && grade[1][2] == grade[2][2])
+        return 1;
+    
+    //Horizontal da segunda linha
+    if (grade[1][0] != vazio && grade[1][0] == grade[1][1] && grade[1][1] == grade[1][2])
+        return 1;
+    
+    //Horizontal da terceira linha
+    if (grade[2][0] != vazio && grade[2][0] == grade[2][1] && grade[2][1] == grade[2][2])
+        return 1;
+  
+    return 0;
+}
+
+int deuVelha(char grade[linhas][colunas]) {
+
+    for (int i = 0; i < linhas; i++) {
+        for (int j = 0; j < colunas; j++) {
+            if (grade[i][j] == vazio) {
+                return 0;
+            }
+        }
+    }
+
+    return 1;
+}
+
+int mostrarTabuleiro(char grade[linhas][colunas]) {
+
+    printf("    ");
+    for (int j = 0; j < colunas; j++)
+        printf("[%d] ", j);
+
+    printf("\n\n");
+
+    for (int i = 0; i < linhas; i++) {
+
+        printf("[%d] ", i);
+
+        for (int j = 0; j < colunas; j++) {
+            if (grade[i][j] == 'X')
+                printf(ansi_verde " %c " ansi_reset, grade[i][j]);
+
+            else if (grade[i][j] == 'O')
+                printf(ansi_magenta " %c " ansi_reset, grade[i][j]);
+
+            else
+                printf(" %c ", grade[i][j]);
+
+            if (j < colunas - 1)
+                printf("|");
+        }
+
+        if (i < linhas - 1)
+            printf("\n    --- --- ---\n");
+
+    }
+}
+
+int main() {
+
+    char grade[linhas][colunas];
+    char jogadores[2][20];
+    char simbolos[2] = {'X', 'O'};
+    int jogadorAtual = 0;
+    int empate = 1;
+    int estadoJogo = 1;
+    int x, y;
+    int tentativas = 0;
+    int erro = 1;
+
+    for (int i = 0; i < linhas; i++)
+        for (int j = 0; j < colunas; j++)
+            grade[i][j] = vazio;
+
+    printf(ansi_ciano "================================================\n" ansi_reset);
+    printf(ansi_ciano "============== # JOGO DA VELHA # ==============\n" ansi_reset);
+    printf(ansi_ciano "================================================\n\n" ansi_reset);
+
+    for (int i = 0; i < 2; i++) {
+        printf("Digite o nome do jogador %c: ", simbolos[i]);
+        scanf("%19s", jogadores[i]);
+    }
+
+    while (estadoJogo == 1) {
+
+        printf("\nRodada do jogador: ");
+
+        if (jogadorAtual == 0)
+            printf(ansi_verde "%s (X)\n\n" ansi_reset, jogadores[jogadorAtual]);
+        else
+            printf(ansi_magenta "%s (O)\n\n" ansi_reset, jogadores[jogadorAtual]);
+
+        mostrarTabuleiro(grade);
+
+        printf("\n\nDigite a linha e coluna: ");
+        scanf("%d %d", &x, &y);
+
+        system("clear");
+        
+        if (x >= 0 && x < linhas && y >= 0 && y < colunas) {
+            if (grade[x][y] == vazio) {
+                grade[x][y] = simbolos[jogadorAtual];
+                
+                int check_venceu = venceu(grade);
+                if (check_venceu == 1) {
+                    mostrarTabuleiro(grade); 
+                    printf("\n\nVitoria do jogador ");
+
+                    if (jogadorAtual == 0)
+                        printf(ansi_verde "%s (X)\n\n" ansi_reset, jogadores[jogadorAtual]);
+                    else
+                        printf(ansi_magenta "%s (O)\n\n" ansi_reset, jogadores[jogadorAtual]);
+
+                    break;
+                }
+
+                int check_velha = deuVelha(grade);
+                if (check_velha == 1) {
+                    mostrarTabuleiro(grade);
+                    printf(ansi_vermelho "\n\n=========== # FIM DE JOGO (VELHA) # ===========\n" ansi_reset);
+                    break;
+                }
+
+                jogadorAtual = 1 - jogadorAtual;
+
+            } else {
+                printf("\nEssa posicao ja esta ocupada!\n");
+            }
+
+        } else {
+            printf("\nPosição invalida!\n");
+        }      
+        
+    }
+
+    return 0;
+}
